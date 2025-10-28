@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro-Chem Invest - Investment Platform</title>
+    
+    <style>
+        /* አጠቃላይ የገጽ ፎርማት */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #e9f5e9;
+        }
+        
+        /* የ Login/Register ገጽ ጀርባ */
+        .login-register-page {
+            background-image: linear-gradient(135deg, #1e5a2c 0%, #387c38 100%); 
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+            position: fixed; 
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1e5a2c;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        /* Tab Buttons Style */
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-buttons button {
+            padding: 12px 20px;
+            border: none;
+            background-color: #f0f0f0;
+            color: #555;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s, color 0.3s;
+            flex-grow: 1;
+        }
+        
+        .tab-buttons button.active {
+            background-color: #387c38;
+            color: white;
+        }
+
+        .form-box {
+            display: none; 
+        }
+
+        .form-box.active {
+            display: block; 
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 10px; 
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 3px; 
+            font-weight: bold;
+            font-size: 14px; 
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; 
+            font-size: 15px;
+        }
+        
+        /* አዲስ ስታይል: ለ Register ቁልፍ እና Referral Input ጎን ለጎን እንዲሆኑ */
+        .input-group-half {
+            display: flex;
+            gap: 10px; /* በ Input እና Button መካከል ክፍተት ለመፍጠር */
+            align-items: flex-end; /* ቁልፉ ከታች እንዲሰለፍ */
+            margin-bottom: 10px;
+        }
+        .input-group-half .input-group {
+            flex-grow: 1;
+            margin-bottom: 0; /* ድርብ margin እንዳይሆን */
+        }
+        .input-group-half .submit-btn-register {
+            width: 150px; /* ለ Register ቁልፍ ስፋት መስጠት */
+            padding: 10px 14px;
+            font-size: 16px;
+            margin-top: 0; /* ከላይ ያለው margin እንዲጠፋ */
+        }
+        /* የጎን ለጎን ቅጹ ውስጥ ካልሆነ submit-btn ሙሉ ስፋት እንዲይዝ */
+        .form-box .submit-btn:not(.submit-btn-register) {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            margin-top: 18px; 
+        }
+
+        .submit-btn {
+            background-color: #1e5a2c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .submit-btn:hover {
+            background-color: #387c38;
+        }
+
+        .message {
+            margin-top: 10px; 
+            font-weight: bold;
+        }
+
+        .success {
+            color: #4CAF50; 
+        }
+
+        .error {
+            color: #f44336; 
+        }
+
+        /* ***** Dashboard Style ***** */
+        .dashboard-page {
+            display: none; 
+            width: 100%;
+            max-width: 1000px;
+            background-color: #ffffff;
+            padding: 20px 40px 80px 40px; 
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); 
+            text-align: center;
+            position: relative; 
+            box-sizing: border-box; 
+        }
+
+        /* [ADMIN-FEATURE] Admin Dashboard Style */
+        .admin-dashboard-page {
+            display: none;
+            width: 100%;
+            max-width: 1200px; /* ሰፋ ያለ ገጽ */
+            background-color: #f9f9f9;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .admin-header {
+            text-align: left;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #387c38;
+        }
+        .admin-header h2 {
+            color: #f44336;
+            margin: 0;
+        }
+        .admin-transaction-list {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .admin-transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .admin-transaction-info {
+            flex-grow: 1;
+            padding-right: 20px;
+        }
+        .admin-transaction-info p {
+            margin: 3px 0;
+            font-size: 14px;
+        }
+        .admin-actions button {
+            padding: 8px 15px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .admin-actions .approve-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .admin-actions .approve-btn:hover {
+            background-color: #387c38;
+        }
+        .admin-actions .reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        .admin-actions .reject-btn:hover {
+            background-color: #d32f2f;
+        }
+        .admin-logout-btn {
+            background-color: #555;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .admin-logout-btn:hover {
+            background-color: #333;
+        }
+        
+        /* Bottom Navigation Bar Style (አልተነካም) */
+        .bottom-navbar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: #1e5a2c; 
+            padding: 10px 0;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            box-sizing: border-box;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+        }
+        
+        .bottom-navbar button {
+            background: none;
+            border: none;
+            color: #c8e6c9;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: color 0.3s, background-color 0.3s;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .bottom-navbar button:hover {
+            color: white; 
+        }
+        
+        .bottom-navbar button.nav-active {
+            color: #FFEB3B; 
+        }
+        
+        /* Icons (ለሙከራ ያህል) */
+        .bottom-navbar button::before {
+            content: '';
+            font-size: 20px;
+            margin-bottom: 3px;
+            font-family: Arial, sans-serif; 
+        }
+        #nav-home::before { content: '🏠'; }
+        #nav-investment::before { content: '📈'; }
+        #nav-account::before { content: '👤'; }
+        #nav-team::before { content: '👥'; }
+        
+        /* ***** የገጽ ይዘቶች (Content Sections) ***** */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.5s;
+            padding-bottom: 20px; 
+            text-align: left;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* [ADMIN-FEATURE] Transaction Status Colors */
+        .status-Pending { color: #ff9800; font-weight: bold; }
+        .status-Completed { color: #4CAF50; font-weight: bold; }
+        .status-Rejected { color: #f44336; font-weight: bold; }
+        
+        /* የተቀሩት ስታይሎች አልተነኩም */
+        .header {
+            display: flex;
+            justify-content: start; 
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        /* Home Page Cards and Buttons */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .info-card {
+            padding: 25px; 
+            border-radius: 15px; 
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        .balance-card { background-color: #e8f5e9; border: 1px solid #c8e6c9; }
+        .profit-card { background-color: #fff3e0; border: 1px solid #ffe0b2; }
+        .info-card h2 { color: #555; font-size: 18px; margin-top: 0; margin-bottom: 5px; }
+        .amount-display { font-size: 38px; font-weight: 900; color: #1e5a2c; margin: 0; }
+        .profit-amount-display { color: #ff9800; }
+        .action-buttons { display: flex; gap: 20px; margin-bottom: 40px; justify-content: center; }
+        .action-buttons button { padding: 15px 40px; font-size: 17px; border: none; border-radius: 8px; cursor: pointer; transition: background-color 0.3s, transform 0.1s; font-weight: bold; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); flex-grow: 1; max-width: 300px; }
+        #deposit-btn { background-color: #4CAF50; color: white; }
+        #deposit-btn:hover { background-color: #387c38; }
+        #withdraw-btn { background-color: #f44336; color: white; }
+        #withdraw-btn:hover { background-color: #d32f2f; }
+        
+        
+        /* Deposit/Withdraw Forms (አልተነኩም) */
+        #deposit-form-content, #withdraw-form-content {
+            padding: 20px;
+            background-color: #f7fcf7;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Account Buttons (አልተነኩም) */
+        .account-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+        .account-buttons button {
+            padding: 15px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            color: white; 
+        }
+
+        #customer-service-btn { background-color: #008CBA; }
+        #customer-service-btn:hover { background-color: #007bb5; }
+        #transaction-history-btn { background-color: #FF9800; }
+        #transaction-history-btn:hover { background-color: #e68900; }
+        #change-password-btn { background-color: #387c38; }
+        #change-password-btn:hover { background-color: #1e5a2c; }
+        #logout-btn-account { background-color: #f44336; }
+        #logout-btn-account:hover { background-color: #d32f2f; }
+        
+        /* Investment Page Styles */
+        .plan-grid {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap; 
+            justify-content: center;
+        }
+        .plan-button {
+            background-color: #f7fcf7;
+            border: 2px solid #387c38;
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 200px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .plan-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            background-color: #e8f5e9;
+        }
+        .plan-button h4 {
+            color: #1e5a2c;
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .plan-button .plan-details p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 15px;
+        }
+        .plan-button .daily-rate {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff9800;
+            margin-top: 10px;
+        }
+        
+        /* ***** የይለፍ ቃል መቀየርያ Modal Style ***** */
+        .modal {
+            display: none; /* መጀመሪያ ላይ ይደበቅ */
+            position: fixed;
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4); 
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; /* ከላይ 5% እና በጎን በኩል መሀል ላይ */
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div id="login-register-area" class="login-register-page">
+        <div class="container">
+            <h1>Agro-Chem Invest</h1>
+            <p>በግብርና ኬሚካል ኢንቨስት በማድረግ በየቀኑ ትርፍዎን ያግኙ!</p>
+
+            <div class="tab-buttons">
+                <button id="login-tab" class="active">Login</button>
+                <button id="register-tab">Register</button>
+            </div>
+
+            <form id="login-form" class="form-box active">
+                <h2>Login</h2>
+                <div class="input-group">
+                    <label for="login-identifier">ስልክ ቁጥር (ለተጠቃሚ) / Admin ID (ለአድሚን):</label>
+                    <input type="text" id="login-identifier" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">የይለፍ ቃል / Password:</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+                <p class="message" id="login-message"></p>
+                <p style="margin-top: 20px; font-size: 14px;">
+                    መለያ የለዎትም? 
+                    <a href="#" id="go-to-register" style="color: #387c38; font-weight: bold; text-decoration: none;">እዚህ ይመዝገቡ</a>
+                </p>
+            </form>
+
+            <form id="register-form" class="form-box">
+                <h2>Register</h2>
+                <div class="input-group">
+                    <label for="register-name">ሙሉ ስም / Full Name:</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="register-phone">ስልክ ቁጥር / Phone Number:</label>
+                    <input type="tel" id="register-phone" required pattern="[0-9]{10,15}" title="ስልክ ቁጥርዎን በትክክል ያስገቡ">
+                </div>
+                <div class="input-group">
+                    <label for="register-password">የይለፍ ቃል / Password (ቢያንስ 6 ፊደል):</label>
+                    <input type="password" id="register-password" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label for="register-confirm-password">የይለፍ ቃል ማረጋገጫ / Confirm Password:</label>
+                    <input type="password" id="register-confirm-password" required minlength="6">
+                </div>
+                
+                <div class="input-group-half">
+                    <div class="input-group">
+                        <label for="register-referral">Referral Code (አስፈላጊ አይደለም):</label>
+                        <input type="text" id="register-referral"> 
+                    </div>
+                    <button type="submit" class="submit-btn submit-btn-register">Register</button>
+                </div>
+                
+                <p class="message" id="register-message"></p>
+                <p style="margin-top: 20px; font-size: 14px;">
+                    መለያ አለዎት? 
+                    <a href="#" id="go-to-login" style="color: #387c38; font-weight: bold; text-decoration: none;">Login ያድርጉ</a>
+                </p>
+            </form>
+        </div>
+    </div>
+    
+    <div id="dashboard-area" class="dashboard-page">
+        
+        
+        <div class="header">
+            <h2 style="color: #1e5a2c;"><span id="user-name">እንኳን ደህና መጡ! አቶ/ወይዘሮ ባለሀብት</span></h2>
+        </div>
+
+        <div id="home-content" class="page-content active">
+            
+            <div class="main-home-content" id="main-home-content-div">
+                <div class="stats-grid">
+                    <div class="info-card balance-card">
+                        <h2>ጠቅላላ ቀሪ ሂሳብ / Total Balance</h2>
+                        <p class="amount-display">ETB <span id="current-balance">50.00</span></p> 
+                        <small style="color: #00796b;">ይህ 50 ETB የእርስዎ የመመዝገቢያ ቦነስ ነው።</small>
+                    </div>
+                    <div class="info-card profit-card">
+                        <h2>ጠቅላላ የኢንቨስትመንት መጠን</h2>
+                        <p class="amount-display profit-amount-display">ETB <span id="total-invested-amount">0.00</span></p>
+                        <small style="color: #ff9800;">ዕለታዊ ትርፍ የሚሰላው ከገባው ኢንቨስትመንት ነው።</small>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="deposit-btn">💰 ገንዘብ ማስገቢያ (Deposit)</button>
+                    <button id="withdraw-btn">💸 ገንዘብ ማውጫ (Withdraw)</button>
+                </div>
+
+                <div class="about-section">
+                    <h3>🌱 ስለ አግሮ-ኬሚካል ኢንቨስትመንት እና አዋጭነቱ</h3>
+                    <p>የ **አግሮ-ኬሚካል ኢንቨስትመንት** ዘርፍ በዘመናዊ ግብርና ውስጥ በጣም ፈጣን ዕድገት እያሳየ ያለ ወሳኝ ኢንዱስትሪ ነው። ማዳበሪያዎች፣ ፀረ-ተባይ መድኃኒቶች እና የእድገት መቆጣጠሪያ ኬሚካሎች የምርት ብክነትን በመቀነስ፣ የሰብል ጥራትን በማሳደግ እና የምግብ ዋስትናን በማረጋገጥ የዓለማችንን የምግብ ፍላጎት ለማርካት ቁልፍ ሚና ይጫወታሉ።</p>
+
+                    <p><strong>ለምን ኢንቨስት ማድረግ አለብዎት?</strong> የዓለም ሕዝብ ቁጥር ዕድገት እና የአየር ንብረት ለውጥ ለግብርና ዘርፍ የቴክኖሎጂ ፍላጎትን ጨምሯል። በዚህም ምክንያት የግብርና ኬሚካሎች ፍላጎት በየዓመቱ እያደገ ነው። የእኛ መድረክ ባለሀብቶችን ከዚህ ዘርፍ ጋር በማስተሳሰር ገንዘብዎ በተጨባጭ ሥራ ላይ እንዲውል ያደርጋል።</p>
+                    
+                    <p><strong>የእኛ ልዩነት:</strong> ኢንቨስትመንትዎ በኃላፊነት በተሞላበት መንገድ በዘርፉ ላይ እንዲውል እናረጋግጣለን። ከሁሉም በላይ፣ ለባለሀብቶቻችን በየቀኑ **ከፍተኛ እና የተረጋጋ ትርፍ** እንዲያገኙ የሚያስችል አስተማማኝ የመዋዕለ ንዋይ መድረክን እንፈጥራለን። ገንዘብዎ ዝም ብሎ አይቀመጥም፤ ይሠራል!</p>
+                </div>
+            </div>
+            
+            <div class="deposit-page-content" id="deposit-page-content-div">
+                <button id="back-to-home-from-deposit-btn" style="float: left; background: #f0f0f0; border: 1px solid #ccc; padding: 10px; border-radius: 5px; cursor: pointer; margin-bottom: 15px;">🔙 ወደ Home ተመለስ</button>
+                <div style="clear: both;"></div>
+
+                <div id="deposit-form-content">
+                    <h3>💵 ገንዘብ ለማስገባት የሚያስፈልጉ መረጃዎች (Deposit)</h3>
+                    
+                    <div class="payment-info">
+                        <p>ገንዘብዎን ከታች በተጠቀሱት የክፍያ መንገዶች ላይ ያስገቡ:</p>
+                        <p>🏦 **CBE አካውንት:** <strong>1000413223133</strong> (ስም: Mikiyas)</p>
+                        <p>📱 **Telebirr:** <strong>0942945499</strong> (ስም: Mikiyas)</p>
+                        <p style="margin-top: 10px; color: #ff9800; font-weight: bold;">ገንዘብ ካስገቡ በኋላ **Transaction ID (የዝውውር ቁጥር)** መመዝገብዎን አይርሱ!</p>
+                    </div>
+
+                    <form id="deposit-form">
+                        <div class="input-group">
+                            <label for="deposit-amount">የገንዘብ መጠን (Amount) - በETB:</label>
+                            <input type="number" id="deposit-amount" min="500" placeholder="ቢያንስ 500 ETB" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="transaction-id">Transaction ID (የዝውውር ቁጥር):</label>
+                            <input type="text" id="transaction-id" placeholder="ለምሳሌ: AB12345678" required>
+                        </div>
+                        
+                        <button type="submit" id="deposit-submit-btn" class="submit-btn">✅ Deposit ጥያቄ አስገባ</button>
+                        <p class="message deposit-message" id="deposit-form-message"></p>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="withdraw-page-content" id="withdraw-page-content-div">
+                <button id="back-to-home-from-withdraw-btn" style="float: left; background: #f0f0f0; border: 1px solid #ccc; padding: 10px; border-radius: 5px; cursor: pointer; margin-bottom: 15px;">🔙 ወደ Home ተመለስ</button>
+                <div style="clear: both;"></div>
+
+                <div id="withdraw-form-content">
+                    <h3>💸 ገንዘብ ማውጫ (Withdraw)</h3>
+                    
+                    <p style="text-align: center; color: #f44336; font-weight: bold;">ቢያንስ 100 ETB ማውጣት ይችላሉ።</p>
+
+                    <form id="withdraw-form">
+                        <div class="input-group">
+                            <label for="withdraw-bank-name">የባንክ ስም:</label>
+                            <select id="withdraw-bank-name" required>
+                                <option value="">--- የባንክ ስም ይምረጡ ---</option>
+                                <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
+                                <option value="Awash">Awash Bank</option>
+                                <option value="Dashen">Dashen Bank</option>
+                                <option value="Abyssinia">Bank of Abyssinia</option>
+                                <option value="Telebirr">Telebirr</option>
+                                <option value="Other">ሌላ (Other)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="withdraw-full-name">የባለቤቱ ሙሉ ስም (Name of Account Holder):</label>
+                            <input type="text" id="withdraw-full-name" placeholder="ሙሉ ስም" required>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="withdraw-account-number">የአካውንት / ስልክ ቁጥር:</label>
+                            <input type="text" id="withdraw-account-number" placeholder="የባንክ አካውንት ቁጥር ወይም Telebirr ቁጥር" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="withdraw-amount">የገንዘብ መጠን (Amount) - በETB:</label>
+                            <input type="number" id="withdraw-amount" min="100" placeholder="ቢያንስ 100 ETB" required>
+                        </div>
+                        
+                        <button type="submit" id="withdraw-submit-btn" class="submit-btn">✅ Withdraw ጥያቄ አስገባ</button>
+                        <p class="message withdraw-message" id="withdraw-form-message"></p>
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div id="investment-content" class="page-content">
+            <div class="investment-plans">
+                <h3>💰 የኢንቨስትመንት ዕቅዶች እና ጥቅማ ጥቅሞች</h3>
+                
+                <div class="plan-grid" id="plan-grid-list">
+                    
+                    <button class="plan-button" id="plan-1-btn" data-plan="Basic" data-min="500" data-max="4999" data-rate="7" data-days="40">
+                        <h4>Plan 1: መሠረታዊ (Basic)</h4>
+                        <div class="plan-details">
+                            <p>መጠን: <strong>ETB 500 - 4,999</strong></p>
+                            <p>ጊዜ: <strong>40 ቀናት</strong></p>
+                            <p class="daily-rate">ዕለታዊ ትርፍ: 7%</p>
+                        </div>
+                    </button>
+
+                    <button class="plan-button" id="plan-2-btn" data-plan="Standard" data-min="5000" data-max="9999" data-rate="8" data-days="70">
+                        <h4>Plan 2: መካከለኛ (Standard)</h4>
+                        <div class="plan-details">
+                            <p>መጠን: <strong>ETB 5,000 - 9,999</strong></p>
+                            <p>ጊዜ: <strong>70 ቀናት</strong></p>
+                            <p class="daily-rate">ዕለታዊ ትርፍ: 8%</p>
+                        </div>
+                    </button>
+
+                    <button class="plan-button" id="plan-3-btn" data-plan="Premium" data-min="10000" data-max="1000000" data-rate="9" data-days="100">
+                        <h4>Plan 3: ዋና (Premium)</h4>
+                        <div class="plan-details">
+                            <p>መጠን: <strong>ETB 10,000+</strong></p>
+                            <p>ጊዜ: <strong>100 ቀናት</strong></p>
+                            <p class="daily-rate">ዕለታዊ ትርፍ: 9%</p>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="purchase-form-box" id="purchase-form-box">
+                    <button id="back-to-plans-btn" style="float: right; background: #ccc; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">❌</button>
+                    <h4>
+                        <span id="selected-plan-name">Selected Plan</span> ግዢ
+                    </h4>
+                    
+                    <p style="text-align: center; font-size: 15px;">
+                        የእርስዎ ቀሪ ሂሳብ: <strong>ETB <span id="current-balance-purchase">50.00</span></strong>
+                    </p>
+                    <p id="plan-info-display" style="text-align: center; color: #387c38; font-weight: bold;"></p>
+
+                    <form id="purchase-form">
+                        <div class="input-group">
+                            <label for="purchase-amount">የኢንቨስትመንት መጠን (Amount) - በETB:</label>
+                            <input type="number" id="purchase-amount" required>
+                        </div>
+                        
+                        <button type="submit" id="purchase-submit-btn" class="submit-btn">✅ BUY / ግዛ</button>
+                        <p class="message" id="purchase-form-message" style="text-align: center;"></p>
+                    </form>
+                </div>
+                
+                <div class="my-investments-section" style="margin-top: 40px; text-align: center;">
+                    <h3>እርስዎ የገዙዋቸው ኢንቨስትመንቶች</h3>
+                    <div id="investment-list-display" style="border: 1px solid #ccc; border-radius: 8px; padding: 15px; background-color: white; min-height: 50px; text-align: left;">
+                        <p style="text-align: center; color: #555;">ገና ምንም ኢንቨስት አላደረጉም።</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <div id="account-content" class="page-content other-page">
+            <h3>👤 የኔ መለያ (My Account)</h3>
+            <div class="account-details">
+                <p>ይህ ገጽ የእርስዎን የግል መረጃዎች (ስልክ ቁጥር፣ የይለፍ ቃል መቀየርያ ወዘተ) ይይዛል።</p>
+                <p><strong>የመለያ መረጃ፡</strong> <span id="account-info">ስልክ: 09... | ሙሉ ስም: ...</span></p>
+            </div>
+            
+            <div class="account-buttons">
+                
+                <button id="customer-service-btn" type="button">📞 Customer Service (የደንበኛ አገልግሎት)</button>
+
+                <button id="transaction-history-btn" type="button">🧾 Transaction History (የዝውውር ታሪክ)</button>
+
+                <button id="change-password-btn" type="button">🔑 የይለፍ ቃል ቀይር (Change Password)</button>
+                
+                <button id="logout-btn-account" type="button">🚪 Logout (ውጣ)</button>
+            </div>
+            <p class="message" id="history-message" style="margin-top: 20px; text-align: center;"></p>
+        </div>
+        
+        <div id="team-content" class="page-content other-page">
+            <h3>👥 My Team (የሪፈራል ገጽ)</h3>
+            
+            <div class="referral-box">
+                <h4>🎉 ጓደኛዎን ይጋብዙ እና ተጨማሪ ገቢ ያግኙ!</h4>
+                <p>የእርስዎን **Referral Code** ወይም **Login Link** ተጠቅመው ጓደኛዎን ያስመዝግቡ።</p>
+                
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #555;">የእርስዎ Referral Code:</strong>
+                    <div class="referral-info">
+                        <span id="referral-code-display" class="referral-code-display">ABC123</span>
+                        <button id="copy-code-btn" class="copy-btn">ቅዳ</button>
+                    </div>
+                </div>
+
+                <div>
+                    <strong style="color: #555;">የእርስዎ የመመዝገቢያ ሊንክ:</strong>
+                    <div class="referral-info">
+                        <span id="referral-link-display" class="referral-link-display">http://agrocheminvest.com/register?ref=ABC123</span>
+                        <button id="copy-link-btn" class="copy-btn">ቅዳ</button>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 20px; font-weight: bold;">ጠቅላላ ቡድን አባላት: <span id="team-size-display">0</span></p>
+            </div>
+            
+            <div class="commission-rules">
+                <h4>📜 የሪፈራል ኮሚሽን ህግ</h4>
+                <p>✅ **የመጀመሪያ ጋባዥ ቦነስ (Level 1 Bonus):** በሪፈራል ሊንክዎ የተመዘገበ ሰው በካፒታል ኢንቨስት ሲጀምር **80 ETB** ወዲያውኑ ወደ አካውንትዎ ገቢ ይደረጋል።</p>
+                <p>📈 **የዕለታዊ ትርፍ ኮሚሽን:** በርስዎ የተጋበዘው ሰው (Level 1) በየቀኑ ከሚያገኘው ትርፍ ላይ **20%** ይሰጥዎታል።</p>
+                <p style="margin-top: 10px; font-weight: bold; color: #1e5a2c;">ይህ ትርፍ የጓደኛዎን ትርፍ ሳይነካ በተናጠል ከኩባንያው የሚሰጥ ነው።</p>
+            </div>
+
+        </div>
+
+        <div class="bottom-navbar">
+            <button id="nav-home" class="nav-active">Home</button>
+            <button id="nav-investment">Investment</button>
+            <button id="nav-account">የኔ መለያ</button>
+            <button id="nav-team">My Team</button>
+        </div>
+
+    </div>
+    
+    <div id="admin-dashboard-area" class="admin-dashboard-page">
+        <div class="admin-header">
+            <h2>🔐 Admin Panel</h2>
+            <p>የተጠቃሚዎችን Deposit እና Withdraw ጥያቄዎች እዚህ ያረጋግጡ።</p>
+        </div>
+
+        <div class="admin-transaction-list">
+            <h3>📑 በመጠባበቅ ላይ ያሉ ጥያቄዎች (Pending Requests)</h3>
+            <p id="admin-message" style="color: #f44336; font-weight: bold;"></p>
+            <div id="pending-transactions-list">
+                <p style="text-align: center; color: #555;">ምንም በመጠባበቅ ላይ ያለ ጥያቄ የለም።</p>
+            </div>
+        </div>
+        
+        <button id="admin-logout-btn" class="admin-logout-btn">🚪 ከአድሚን ውጣ (Logout)</button>
+    </div>
+
+    <div id="change-password-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-password-modal">&times;</span>
+            <h3 style="color: #1e5a2c;">🔑 የይለፍ ቃል ቀይር</h3>
+            
+            <form id="change-password-form">
+                <div class="input-group">
+                    <label for="old-password">የድሮ የይለፍ ቃል:</label>
+                    <input type="password" id="old-password" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label for="new-password">አዲስ የይለፍ ቃል (ቢያንስ 6 ፊደል):</label>
+                    <input type="password" id="new-password" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label for="confirm-new-password">አዲስ የይለፍ ቃል ማረጋገጫ:</label>
+                    <input type="password" id="confirm-new-password" required minlength="6">
+                </div>
+                
+                <button type="submit" class="submit-btn" style="width: 100%; margin-top: 15px;">🔑 የይለፍ ቃል ቀይር</button>
+                <p class="message" id="password-change-message" style="text-align: center;"></p>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // ***** LOCAL STORAGE CONFIGURATION AND UTILITIES *****
+
+        const USERS_STORAGE_KEY = 'agroChemUsers';
+        const ACTIVE_USER_IDENTIFIER_KEY = 'agroChemActiveIdentifier';
+        
+        const INITIAL_USERS = [
+            {
+                name: "አቶ ባለሀብት (ሙከራ)", 
+                identifier: "0912345678", 
+                password: "mypassword", 
+                balance: 50.00,
+                totalInvested: 0.00,
+                referralCode: "ABC123", 
+                teamSize: 0,
+                transactions: [
+                    { id: 'tx000', type: "Bonus", amount: 50.00, date: "2025-10-24", status: "Completed" }
+                ],
+                investments: [],
+                lastProfitDate: new Date().toISOString().slice(0, 10) 
+            }
+        ];
+
+        function getUsersFromLS() {
+            const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
+            if (storedUsers) {
+                try {
+                    // ከ Local Storage የተገኘውን ውሂብ መመለስ
+                    return JSON.parse(storedUsers);
+                } catch (e) {
+                    console.error("Error parsing users from Local Storage:", e);
+                    // በስህተት ጊዜ የመጀመሪያውን ውሂብ መጠቀም
+                    saveUsersToLS(INITIAL_USERS);
+                    return INITIAL_USERS;
+                }
+            }
+            // Local Storage ባዶ ከሆነ የመጀመሪያውን ውሂብ ማስቀመጥ እና መመለስ
+            saveUsersToLS(INITIAL_USERS);
+            return INITIAL_USERS;
+        }
+
+        function saveUsersToLS(usersArray) {
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersArray));
+        }
+        
+        function getActiveUserIdentifierFromLS() {
+            return localStorage.getItem(ACTIVE_USER_IDENTIFIER_KEY);
+        }
+        
+        function saveActiveUserIdentifierToLS(identifier) {
+            localStorage.setItem(ACTIVE_USER_IDENTIFIER_KEY, identifier);
+        }
+        
+        function removeActiveUserIdentifierFromLS() {
+            localStorage.removeItem(ACTIVE_USER_IDENTIFIER_KEY);
+        }
+
+        // [ADMIN-FEATURE] የተጠቃሚዎችን መረጃ የሚያስቀምጥ Array (ከ Local Storage የሚጫን)
+        let users = getUsersFromLS(); 
+        
+        // [ADMIN-FEATURE] የአድሚን መረጃ
+        const adminCredentials = { identifier: 'admin', password: 'admin123' };
+
+        // በአሁኑ ጊዜ ገብቶ ያለ ተጠቃሚ (ወይም አድሚን)
+        let activeUser = null; 
+        let isAdmin = false; 
+
+        // የገጾችን ዋና ቦታዎች
+        const loginRegisterArea = document.getElementById('login-register-area');
+        const dashboardArea = document.getElementById('dashboard-area');
+        const adminDashboardArea = document.getElementById('admin-dashboard-area');
+
+        // [ADMIN-FEATURE]
+        // Dashboard የማሳያ ክፍሎች
+        const userNameDisplay = document.getElementById('user-name');
+        const currentBalanceDisplay = document.getElementById('current-balance');
+        const totalInvestedDisplay = document.getElementById('total-invested-amount');
+        const accountInfoDisplay = document.getElementById('account-info');
+
+        // Investment ገጽ ክፍሎች
+        const planGridList = document.getElementById('plan-grid-list');
+        const purchaseFormBox = document.getElementById('purchase-form-box');
+        const selectedPlanNameDisplay = document.getElementById('selected-plan-name');
+        const currentBalancePurchaseDisplay = document.getElementById('current-balance-purchase');
+        const planInfoDisplay = document.getElementById('plan-info-display');
+        const purchaseForm = document.getElementById('purchase-form');
+        const purchaseAmountInput = document.getElementById('purchase-amount');
+        const purchaseFormMessage = document.getElementById('purchase-form-message');
+        const backToPlansBtn = document.getElementById('back-to-plans-btn');
+        const investmentListDisplay = document.getElementById('investment-list-display');
+
+        // ሁሉንም የኢንቨስትመንት ቁልፎችን መምረጥ
+        const planButtons = document.querySelectorAll('.plan-button');
+
+        // ጊዜያዊ የ Selected Plan Object
+        let selectedPlan = null;
+
+        // Navigation buttons
+        const navHome = document.getElementById('nav-home');
+        const navInvestment = document.getElementById('nav-investment');
+        const navAccount = document.getElementById('nav-account');
+        const navTeam = document.getElementById('nav-team');
+        const allNavButtons = [navHome, navInvestment, navAccount, navTeam];
+
+        // Content sections
+        const homeContent = document.getElementById('home-content');
+        const investmentContent = document.getElementById('investment-content');
+        const accountContent = document.getElementById('account-content');
+        const teamContent = document.getElementById('team-content');
+        const allContentSections = [homeContent, investmentContent, accountContent, teamContent];
+
+        // Home ገጽ ንዑስ ክፍሎች
+        const mainHomeContentDiv = document.getElementById('main-home-content-div');
+        const depositPageContentDiv = document.getElementById('deposit-page-content-div');
+        const withdrawPageContentDiv = document.getElementById('withdraw-page-content-div');
+
+        // Deposit ቁልፎች
+        const depositBtn = document.getElementById('deposit-btn');
+        const backToHomeFromDepositBtn = document.getElementById('back-to-home-from-deposit-btn');
+        const depositForm = document.getElementById('deposit-form');
+        const depositFormMessage = document.getElementById('deposit-form-message');
+        const depositAmountInput = document.getElementById('deposit-amount');
+        const transactionIdInput = document.getElementById('transaction-id');
+
+        // Withdraw ቁልፎች እና ቅጽ
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        const backToHomeFromWithdrawBtn = document.getElementById('back-to-home-from-withdraw-btn');
+        const withdrawForm = document.getElementById('withdraw-form');
+        const withdrawFormMessage = document.getElementById('withdraw-form-message');
+        const withdrawAmountInput = document.getElementById('withdraw-amount');
+        const withdrawBankNameInput = document.getElementById('withdraw-bank-name');
+        const withdrawAccountNumberInput = document.getElementById('withdraw-account-number');
+        const withdrawFullNameInput = document.getElementById('withdraw-full-name');
+
+        // የ My Account ቁልፎች
+        const customerServiceBtn = document.getElementById('customer-service-btn');
+        const logoutBtnAccount = document.getElementById('logout-btn-account');
+        const changePasswordBtn = document.getElementById('change-password-btn');
+        const transactionHistoryBtn = document.getElementById('transaction-history-btn');
+        const historyMessage = document.getElementById('history-message');
+        
+        // ***** የይለፍ ቃል መቀየርያ Modal ክፍሎች *****
+        const changePasswordModal = document.getElementById('change-password-modal');
+        const closePasswordModal = document.getElementById('close-password-modal');
+        const changePasswordForm = document.getElementById('change-password-form');
+        const oldPasswordInput = document.getElementById('old-password');
+        const newPasswordInput = document.getElementById('new-password');
+        const confirmNewPasswordInput = document.getElementById('confirm-new-password');
+        const passwordChangeMessage = document.getElementById('password-change-message');
+
+
+        // የ My Team ክፍሎች
+        const referralCodeDisplay = document.getElementById('referral-code-display');
+        const referralLinkDisplay = document.getElementById('referral-link-display');
+        const copyCodeBtn = document.getElementById('copy-code-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const teamSizeDisplay = document.getElementById('team-size-display');
+
+        // የ Login/Register ክፍሎች
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginMessage = document.getElementById('login-message');
+        const registerMessage = document.getElementById('register-message');
+        const goToRegisterLink = document.getElementById('go-to-register');
+        const goToLoginLink = document.getElementById('go-to-login');
+
+        // [ADMIN-FEATURE] Admin Panel ክፍሎች
+        const pendingTransactionsList = document.getElementById('pending-transactions-list');
+        const adminMessage = document.getElementById('admin-message');
+        const adminLogoutBtn = document.getElementById('admin-logout-btn');
+
+        // [ADMIN-FEATURE] UTILITY FUNCTION: የሁሉም ተጠቃሚዎች Transaction IDዎችን የሚሰበስብ
+        let transactionCounter = users.length > 0 ? users.reduce((max, user) => {
+            const maxIdInUser = user.transactions.reduce((userMax, t) => Math.max(userMax, parseInt(t.id ? t.id.replace('tx', '') : 0)), 0);
+            return Math.max(max, maxIdInUser);
+        }, 0) + 1 : 1;
+
+        // [ADMIN-FEATURE] UTILITY FUNCTION: አዲስ Transaction ID የሚሰጥ
+        function getNextTransactionId() {
+            return 'tx' + transactionCounter++;
+        }
+        
+        // ***** አዲስ ተግባር: ውሂብን መቆጠብ እና ማሳያዎችን ማደስ *****
+        function saveDataAndRefresh() {
+            // የተጠቃሚውን ውሂብ ወደ Local Storage ያስቀምጣል
+            saveUsersToLS(users);
+            // የ Dashboard ውሂብን ያዘምናል
+            if (activeUser) {
+                updateDashboardData();
+            }
+            // የ Admin ዝርዝርን ያዘምናል
+            if (isAdmin) {
+                 displayPendingTransactions();
+            }
+        }
+
+        // ***** UTILITY FUNCTION: የ Balance እና Investment መረጃዎችን የሚያዘምን ተግባር *****
+        function updateDashboardData() {
+            if (!activeUser) return;
+
+            // 1. ዕለታዊ ትርፍ ማስላት
+            simulateDailyProfit(); 
+
+            // 2. ጠቅላላ ኢንቨስትመንትን ያሰላል
+            activeUser.totalInvested = activeUser.investments.reduce((sum, inv) => sum + inv.amount, 0);
+
+            // 3. የ Dashboard ማሳያዎችን ያዘምናል
+            userNameDisplay.textContent = `እንኳን ደህና መጡ! ${activeUser.name}`;
+            currentBalanceDisplay.textContent = activeUser.balance.toFixed(2);
+            totalInvestedDisplay.textContent = activeUser.totalInvested.toFixed(2);
+            currentBalancePurchaseDisplay.textContent = activeUser.balance.toFixed(2);
+
+            // የ Account ገጽ መረጃን ያዘምናል
+            accountInfoDisplay.textContent = `ስልክ: ${activeUser.identifier} | ሙሉ ስም: ${activeUser.name}`;
+            
+            // የ Team ገጽ መረጃን ያዘምናል
+            referralCodeDisplay.textContent = activeUser.referralCode;
+            referralLinkDisplay.textContent = `http://agrocheminvest.com/register?ref=${activeUser.referralCode}`;
+            teamSizeDisplay.textContent = activeUser.teamSize;
+            
+            // የተገዙ ኢንቨስትመንቶችን ያሳያል
+            displayInvestments();
+        }
+
+        // ***** አዲስ ተግባር: ዕለታዊ ትርፍ ማስላት *****
+        function simulateDailyProfit() {
+            if (!activeUser) return;
+
+            const today = new Date();
+            const lastDate = new Date(activeUser.lastProfitDate);
+            
+            // በሁለቱ ቀናት መካከል ያሉ ልዩነትን በቀናት ያሰላል
+            // የ10 ቀን Simulation ገደብ
+            const diffTime = Math.abs(today - lastDate);
+            let diffDays = Math.min(Math.floor(diffTime / (1000 * 60 * 60 * 24)), 10);
+
+            if (diffDays === 0) {
+                return;
+            }
+
+            let totalProfit = 0;
+            let profitMessage = '';
+
+            // በየኢንቨስትመንቱ ማለፍ እና ትርፍ ማስላት
+            activeUser.investments.forEach(inv => {
+                if (inv.daysLeft > 0) {
+                    const dailyProfit = inv.amount * (inv.rate / 100);
+                    let profitToAdd = dailyProfit * diffDays;
+                    
+                    // ቀሪ ቀናት እንዳይቀነሱ መቆጣጠር
+                    let daysToDeduct = diffDays;
+                    if (inv.daysLeft < diffDays) {
+                        daysToDeduct = inv.daysLeft;
+                        profitToAdd = dailyProfit * daysToDeduct;
+                    }
+
+                    totalProfit += profitToAdd;
+                    inv.profitEarned += profitToAdd;
+                    inv.daysLeft -= daysToDeduct;
+
+                    if (inv.daysLeft < 0) {
+                        inv.daysLeft = 0;
+                    }
+                    profitMessage += `${inv.name}: ${profitToAdd.toFixed(2)} ETB | `;
+                }
+            });
+
+            // [ADMIN-FEATURE] የ Level 1 ሪፈራል ኮሚሽን ማስላት
+            let referralCommission = 0;
+            const level1Users = users.filter(user => user.referredBy === activeUser.identifier);
+
+            level1Users.forEach(refUser => {
+                // በተጋባዡ ላይ የዕለታዊ ትርፍ ማስላት/ማስመሰል (ለመጀመሪያ ጊዜ ብቻ)
+                // ማስታወሻ: ይህ recursion (ተደጋጋሚ ጥሪ) ከባድ ሊሆን ይችላል። ለቀለለ አሰራር የተጋባዡን ትራንዛክሽን መመልከት ይመከራል።
+                // ለዚህ ምሳሌ ግን ቀጥሎ ባለው ኮድ እንዲሰራ እናድርገው
+                // simulateDailyProfit(refUser); // ለተጋባዡ ትርፍ መሠራት አለበት
+
+                // የተጋባዡን ትርፍ ማግኘት (በተጋባዡ ላይ ያለውን transaction ማየት)
+                const refUserProfits = refUser.transactions.filter(t => t.type.startsWith('Profit'));
+                
+                // የተጋባዡን የቅርብ ጊዜ ትርፍ መውሰድ
+                const latestProfitTx = refUserProfits[refUserProfits.length - 1];
+
+                if (latestProfitTx && latestProfitTx.date === today.toISOString().slice(0, 10)) {
+                    const profit = latestProfitTx.amount;
+                    const commission = profit * 0.20; // 20% ኮሚሽን
+                    referralCommission += commission;
+                    profitMessage += `Referral Commission from ${refUser.name}: ${commission.toFixed(2)} ETB | `;
+                }
+            });
+
+            totalProfit += referralCommission;
+
+            if (totalProfit > 0) {
+                activeUser.balance += totalProfit;
+
+                // የትርፍ transaction መመዝገብ
+                activeUser.transactions.push({
+                    id: getNextTransactionId(),
+                    type: "Profit",
+                    amount: totalProfit,
+                    details: profitMessage.trim(),
+                    date: today.toISOString().slice(0, 10),
+                    status: "Completed" 
+                });
+
+                activeUser.lastProfitDate = today.toISOString().slice(0, 10);
+
+                // ለውጡን ወደ Local Storage ማስቀመጥ
+                saveUsersToLS(users); 
+            }
+        }
+
+
+        // ***** 1. Login/Register Tab Switching *****
+        function switchTab(tab) {
+            loginTab.classList.remove('active');
+            registerTab.classList.remove('active');
+            loginForm.classList.remove('active');
+            registerForm.classList.remove('active');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                loginForm.classList.add('active');
+            } else {
+                registerTab.classList.add('active');
+                registerForm.classList.add('active');
+            }
+            loginMessage.textContent = ''; // መልዕክቶችን ማጥፋት
+            registerMessage.textContent = '';
+        }
+
+        loginTab.addEventListener('click', () => switchTab('login'));
+        registerTab.addEventListener('click', () => switchTab('register'));
+        goToRegisterLink.addEventListener('click', (e) => { e.preventDefault(); switchTab('register'); });
+        goToLoginLink.addEventListener('click', (e) => { e.preventDefault(); switchTab('login'); });
+
+
+        // ***** 2. Login Logic *****
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            loginMessage.textContent = '';
+            
+            if (identifier === adminCredentials.identifier && password === adminCredentials.password) {
+                // Admin Login
+                isAdmin = true;
+                activeUser = null; // Admin is not a standard user
+                saveActiveUserIdentifierToLS(identifier); // አድሚን መግባቱን መቆጠብ
+                loginRegisterArea.style.display = 'none';
+                adminDashboardArea.style.display = 'block';
+                dashboardArea.style.display = 'none';
+                displayPendingTransactions();
+            } else {
+                // User Login
+                const user = users.find(u => u.identifier === identifier && u.password === password);
+                
+                if (user) {
+                    activeUser = user;
+                    isAdmin = false;
+                    saveActiveUserIdentifierToLS(identifier); // የተጠቃሚውን identifier መቆጠብ
+                    
+                    loginRegisterArea.style.display = 'none';
+                    adminDashboardArea.style.display = 'none';
+                    dashboardArea.style.display = 'block';
+                    updateDashboardData();
+                } else {
+                    loginMessage.textContent = '❌ የተሳሳተ ስልክ ቁጥር ወይም የይለፍ ቃል!';
+                    loginMessage.classList.remove('success');
+                    loginMessage.classList.add('error');
+                }
+            }
+        });
+
+        // ***** 3. Registration Logic *****
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value.trim();
+            const phone = document.getElementById('register-phone').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const referralCode = document.getElementById('register-referral').value.trim();
+            
+            registerMessage.textContent = '';
+            
+            if (password !== confirmPassword) {
+                registerMessage.textContent = '❌ የይለፍ ቃል ማረጋገጫው አይመሳሰልም።';
+                registerMessage.classList.remove('success');
+                registerMessage.classList.add('error');
+                return;
+            }
+
+            const userExists = users.find(u => u.identifier === phone);
+            if (userExists) {
+                registerMessage.textContent = '❌ ይሄ ስልክ ቁጥር ቀድሞ ተመዝግቧል።';
+                registerMessage.classList.remove('success');
+                registerMessage.classList.add('error');
+                return;
+            }
+
+            // የሪፈራል ኮዱን ማረጋገጥ እና ተዛማጅ ተጠቃሚ ማግኘት
+            let referredBy = null;
+            let referrer = null;
+            if (referralCode) {
+                referrer = users.find(u => u.referralCode === referralCode);
+                if (referrer) {
+                    referredBy = referrer.identifier;
+                }
+            }
+
+            const newReferralCode = 'AG' + Math.floor(100000 + Math.random() * 900000); // 6-digit code
+            
+            const newUser = {
+                name: name,
+                identifier: phone,
+                password: password,
+                balance: 50.00, // 50 ETB Bonus
+                totalInvested: 0.00,
+                referralCode: newReferralCode, 
+                referredBy: referredBy,
+                teamSize: 0,
+                transactions: [
+                    { id: getNextTransactionId(), type: "Bonus", amount: 50.00, date: new Date().toISOString().slice(0, 10), status: "Completed" }
+                ],
+                investments: [],
+                lastProfitDate: new Date().toISOString().slice(0, 10) 
+            };
+            
+            users.push(newUser);
+            
+            // የሪፈራል ኮድ አስገብቶ ከሆነ፣ የሪፈረሩን (ጋባዡን) teamSize መጨመር
+            if (referrer) {
+                referrer.teamSize += 1;
+            }
+
+            saveUsersToLS(users); // ***** Local Storage ላይ መቆጠብ *****
+
+            registerMessage.textContent = '✅ ምዝገባዎ ተሳክቷል! አሁን ወደ Login ገጽ ይሂዱ። (የመመዝገቢያ ቦነስ 50 ETB ተሰጥቷል)';
+            registerMessage.classList.remove('error');
+            registerMessage.classList.add('success');
+            
+            // ቅጹን ባዶ ማድረግ
+            registerForm.reset();
+        });
+
+
+        // ***** 4. Logout Functionality (User) *****
+        function logoutUser() {
+            activeUser = null;
+            isAdmin = false;
+            removeActiveUserIdentifierFromLS(); // ***** Local Storage ላይ ማስወገድ *****
+            
+            loginRegisterArea.style.display = 'flex';
+            dashboardArea.style.display = 'none';
+            adminDashboardArea.style.display = 'none';
+            switchTab('login'); 
+        }
+
+        logoutBtnAccount.addEventListener('click', logoutUser);
+
+
+        // ***** 5. Deposit Logic *****
+        depositBtn.addEventListener('click', () => {
+            mainHomeContentDiv.style.display = 'none';
+            withdrawPageContentDiv.style.display = 'none';
+            depositPageContentDiv.style.display = 'block';
+        });
+
+        backToHomeFromDepositBtn.addEventListener('click', () => {
+            depositPageContentDiv.style.display = 'none';
+            mainHomeContentDiv.style.display = 'block';
+        });
+
+        depositForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(depositAmountInput.value);
+            const txId = transactionIdInput.value.trim();
+            
+            depositFormMessage.textContent = '';
+
+            if (amount < 500) {
+                depositFormMessage.textContent = '❌ ከ 500 ETB በታች ማስገባት አይችሉም።';
+                depositFormMessage.classList.remove('success');
+                depositFormMessage.classList.add('error');
+                return;
+            }
+            
+            if (txId.length < 5) {
+                depositFormMessage.textContent = '❌ እባክዎን ትክክለኛ የዝውውር ቁጥር (Transaction ID) ያስገቡ።';
+                depositFormMessage.classList.remove('success');
+                depositFormMessage.classList.add('error');
+                return;
+            }
+            
+            // አዲስ Deposit Transaction መመዝገብ
+            const newDeposit = {
+                id: getNextTransactionId(),
+                type: "Deposit",
+                amount: amount,
+                txId: txId,
+                date: new Date().toISOString().slice(0, 10),
+                status: "Pending", // አድሚን እስኪያረጋግጥ በመጠባበቅ ላይ
+                userIdentifier: activeUser.identifier,
+                userName: activeUser.name
+            };
+
+            activeUser.transactions.push(newDeposit);
+            
+            // ውሂቡን መቆጠብ እና ማሳያዎችን ማደስ
+            saveDataAndRefresh(); 
+            
+            depositFormMessage.textContent = '✅ የ Deposit ጥያቄዎ በተሳካ ሁኔታ ገብቷል። አድሚን እስኪያረጋግጥ ድረስ ይጠብቁ።';
+            depositFormMessage.classList.remove('error');
+            depositFormMessage.classList.add('success');
+            depositForm.reset();
+        });
+
+        // ***** 6. Withdraw Logic *****
+        withdrawBtn.addEventListener('click', () => {
+            mainHomeContentDiv.style.display = 'none';
+            depositPageContentDiv.style.display = 'none';
+            withdrawPageContentDiv.style.display = 'block';
+        });
+
+        backToHomeFromWithdrawBtn.addEventListener('click', () => {
+            withdrawPageContentDiv.style.display = 'none';
+            mainHomeContentDiv.style.display = 'block';
+        });
+
+        withdrawForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(withdrawAmountInput.value);
+            const bankName = withdrawBankNameInput.value;
+            const accountNumber = withdrawAccountNumberInput.value.trim();
+            const fullName = withdrawFullNameInput.value.trim();
+            
+            withdrawFormMessage.textContent = '';
+
+            if (amount < 100) {
+                withdrawFormMessage.textContent = '❌ ከ 100 ETB በታች ማውጣት አይችሉም።';
+                withdrawFormMessage.classList.remove('success');
+                withdrawFormMessage.classList.add('error');
+                return;
+            }
+            
+            if (amount > activeUser.balance) {
+                withdrawFormMessage.textContent = `❌ በቂ ቀሪ ሂሳብ የለዎትም። ያለው ቀሪ ሂሳብ: ${activeUser.balance.toFixed(2)} ETB`;
+                withdrawFormMessage.classList.remove('success');
+                withdrawFormMessage.classList.add('error');
+                return;
+            }
+            
+            // ገንዘቡን ወዲያውኑ ከመለያው መቀነስ (ይህም በአድሚን ውድቅ ከተደረገ ይመለሳል)
+            activeUser.balance -= amount;
+
+            // አዲስ Withdraw Transaction መመዝገብ
+            const newWithdraw = {
+                id: getNextTransactionId(),
+                type: "Withdraw",
+                amount: amount,
+                bankName: bankName,
+                accountNumber: accountNumber,
+                fullName: fullName,
+                date: new Date().toISOString().slice(0, 10),
+                status: "Pending", // አድሚን እስኪያረጋግጥ በመጠባበቅ ላይ
+                userIdentifier: activeUser.identifier,
+                userName: activeUser.name
+            };
+
+            activeUser.transactions.push(newWithdraw);
+            
+            // ውሂቡን መቆጠብ እና ማሳያዎችን ማደስ
+            saveDataAndRefresh();
+
+            withdrawFormMessage.textContent = '✅ የ Withdraw ጥያቄዎ በተሳካ ሁኔታ ገብቷል። ገንዘብዎ በቅርቡ ይላክልዎታል።';
+            withdrawFormMessage.classList.remove('error');
+            withdrawFormMessage.classList.add('success');
+            withdrawForm.reset();
+        });
+
+
+        // ***** 7. Investment Plan Selection Logic *****
+        planButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const plan = {
+                    name: button.getAttribute('data-plan'),
+                    min: parseFloat(button.getAttribute('data-min')),
+                    max: parseFloat(button.getAttribute('data-max')),
+                    rate: parseFloat(button.getAttribute('data-rate')),
+                    days: parseInt(button.getAttribute('data-days'))
+                };
+                
+                selectedPlan = plan;
+                
+                selectedPlanNameDisplay.textContent = `${plan.name} (${plan.rate}%)`;
+                planInfoDisplay.innerHTML = `በየቀኑ <strong>${plan.rate}%</strong> ትርፍ ለ <strong>${plan.days}</strong> ቀናት። የመግቢያ መጠን: ${plan.min} ETB - ${plan.max.toLocaleString()} ETB`;
+                purchaseAmountInput.min = plan.min;
+                purchaseAmountInput.placeholder = `ቢያንስ ${plan.min.toLocaleString()} ETB`;
+                
+                planGridList.style.display = 'none';
+                purchaseFormBox.style.display = 'block';
+                purchaseFormMessage.textContent = ''; // መልዕክትን ማጥፋት
+            });
+        });
+
+        backToPlansBtn.addEventListener('click', () => {
+            purchaseFormBox.style.display = 'none';
+            planGridList.style.display = 'flex';
+            selectedPlan = null;
+        });
+
+        // ***** 8. Investment Purchase Logic (Purchase Form) *****
+        purchaseForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedPlan) return;
+            
+            const amount = parseFloat(purchaseAmountInput.value);
+            
+            purchaseFormMessage.textContent = '';
+
+            if (amount < selectedPlan.min || amount > selectedPlan.max) {
+                purchaseFormMessage.textContent = `❌ መጠኑ በ ${selectedPlan.min} እና በ ${selectedPlan.max.toLocaleString()} ETB መካከል መሆን አለበት።`;
+                purchaseFormMessage.classList.remove('success');
+                purchaseFormMessage.classList.add('error');
+                return;
+            }
+            
+            if (amount > activeUser.balance) {
+                purchaseFormMessage.textContent = `❌ በቂ ቀሪ ሂሳብ የለዎትም። ያለው ቀሪ ሂሳብ: ${activeUser.balance.toFixed(2)} ETB`;
+                purchaseFormMessage.classList.remove('success');
+                purchaseFormMessage.classList.add('error');
+                return;
+            }
+            
+            // ገንዘብ ከ Balance መቀነስ
+            activeUser.balance -= amount;
+
+            // አዲስ Investment መመዝገብ
+            const newInvestment = {
+                id: getNextTransactionId(),
+                name: selectedPlan.name,
+                amount: amount,
+                rate: selectedPlan.rate,
+                daysTotal: selectedPlan.days,
+                daysLeft: selectedPlan.days,
+                profitEarned: 0.00,
+                startDate: new Date().toISOString().slice(0, 10)
+            };
+            activeUser.investments.push(newInvestment);
+
+            // Transaction መመዝገብ
+            activeUser.transactions.push({
+                id: getNextTransactionId(),
+                type: "Investment",
+                amount: -amount, // Negative for outflow
+                details: `Buy ${selectedPlan.name} Plan @ ${selectedPlan.rate}%`,
+                date: new Date().toISOString().slice(0, 10),
+                status: "Completed" 
+            });
+            
+            // [ADMIN-FEATURE] ጋባዡ 80 ETB ቦነስ እንዲያገኝ
+            if (activeUser.referredBy) {
+                const referrer = users.find(u => u.identifier === activeUser.referredBy);
+                if (referrer) {
+                    // ተጠቃሚው ገና ኢንቨስት ካልጀመረ ብቻ
+                    if (!referrer.transactions.some(t => t.type === "Referral Bonus" && t.details.includes(activeUser.identifier))) {
+                        referrer.balance += 80.00;
+                        referrer.transactions.push({
+                            id: getNextTransactionId(),
+                            type: "Referral Bonus",
+                            amount: 80.00,
+                            details: `Referral Bonus for ${activeUser.identifier} (${activeUser.name})`,
+                            date: new Date().toISOString().slice(0, 10),
+                            status: "Completed" 
+                        });
+                    }
+                }
+            }
+
+            // ውሂቡን መቆጠብ እና ማሳያዎችን ማደስ
+            saveDataAndRefresh();
+
+            purchaseFormMessage.textContent = `✅ የ ${amount.toFixed(2)} ETB ${selectedPlan.name} Plan ግዢዎ ተሳክቷል። ዕለታዊ ትርፍዎን በ Home ገጽ ይከታተሉ።`;
+            purchaseFormMessage.classList.remove('error');
+            purchaseFormMessage.classList.add('success');
+            purchaseForm.reset();
+        });
+        
+        // ***** 9. Display Investments *****
+        function displayInvestments() {
+            investmentListDisplay.innerHTML = '';
+            
+            if (activeUser.investments.length === 0) {
+                investmentListDisplay.innerHTML = '<p style="text-align: center; color: #555;">ገና ምንም ኢንቨስት አላደረጉም።</p>';
+                return;
+            }
+            
+            activeUser.investments.forEach(inv => {
+                const item = document.createElement('div');
+                item.style.borderBottom = '1px solid #eee';
+                item.style.padding = '10px 0';
+                
+                const statusColor = inv.daysLeft > 0 ? '#4CAF50' : '#f44336';
+                
+                item.innerHTML = `
+                    <p style="margin: 3px 0; font-weight: bold; color: #1e5a2c;">${inv.name} Plan (${inv.rate}%) - ${inv.amount.toFixed(2)} ETB</p>
+                    <p style="margin: 3px 0; font-size: 14px;"><strong>የጀመረበት ቀን:</strong> ${inv.startDate}</p>
+                    <p style="margin: 3px 0; font-size: 14px;"><strong>ቀሪ ቀናት:</strong> <span style="color: ${statusColor}; font-weight: bold;">${inv.daysLeft} ከ ${inv.daysTotal}</span></p>
+                    <p style="margin: 3px 0; font-size: 14px;"><strong>የተገኘ ጠቅላላ ትርፍ:</strong> ${inv.profitEarned.toFixed(2)} ETB</p>
+                `;
+                investmentListDisplay.appendChild(item);
+            });
+        }
+        
+        // ***** 10. Navigation Logic *****
+        function switchContent(contentId) {
+            allContentSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(contentId).classList.add('active');
+            
+            allNavButtons.forEach(button => {
+                button.classList.remove('nav-active');
+            });
+            document.getElementById(`nav-${contentId.replace('-content', '')}`).classList.add('nav-active');
+            
+            // የ Home ንዑስ ገጾችን ዳግም ማስጀመር
+            mainHomeContentDiv.style.display = 'block';
+            depositPageContentDiv.style.display = 'none';
+            withdrawPageContentDiv.style.display = 'none';
+            purchaseFormBox.style.display = 'none'; 
+            planGridList.style.display = 'flex'; 
+        }
+
+        navHome.addEventListener('click', () => switchContent('home-content'));
+        navInvestment.addEventListener('click', () => { switchContent('investment-content'); displayInvestments(); });
+        navAccount.addEventListener('click', () => switchContent('account-content'));
+        navTeam.addEventListener('click', () => switchContent('team-content'));
+        
+        // ***** 11. Account Page Features *****
+        customerServiceBtn.addEventListener('click', () => {
+             // ***** የተጠየቀው የ Telegram ለውጥ *****
+            window.open('https://t.me/Lucia_ipo', '_blank');
+        });
+
+        transactionHistoryBtn.addEventListener('click', () => {
+            historyMessage.textContent = ''; // መልዕክቱን ማጥፋት
+            let historyText = '<h3>የዝውውር ታሪክ (Transaction History)</h3>';
+            
+            if (activeUser.transactions.length === 0) {
+                historyText += '<p style="text-align: center; color: #555;">ምንም የዝውውር ታሪክ የለም።</p>';
+            } else {
+                // የቅርብ ጊዜዎቹን 10 ዝውውሮች መደርደር እና ማሳየት
+                activeUser.transactions.slice().reverse().forEach(tx => {
+                    const amountText = tx.type === "Withdraw" || tx.type === "Investment" ? `-${tx.amount.toFixed(2)}` : `+${tx.amount.toFixed(2)}`;
+                    const amountColor = tx.type === "Withdraw" || tx.type === "Investment" ? '#f44336' : '#4CAF50';
+                    const statusClass = `status-${tx.status.replace(/\s/g, '')}`;
+
+                    historyText += `
+                        <div style="border-bottom: 1px dashed #eee; padding: 8px 0;">
+                            <p style="margin: 0; font-weight: bold; color: #333;">${tx.type} (ID: ${tx.id})</p>
+                            <p style="margin: 0; font-size: 14px;">መጠን: <span style="font-weight: bold; color: ${amountColor};">${amountText} ETB</span> | ቀን: ${tx.date}</p>
+                            <p style="margin: 0; font-size: 14px;">ሁኔታ: <span class="${statusClass}">${tx.status}</span></p>
+                        </div>
+                    `;
+                });
+            }
+            historyMessage.innerHTML = historyText;
+        });
+        
+        // ***** የይለፍ ቃል መቀየር (Change Password) Logic *****
+        changePasswordBtn.addEventListener('click', () => {
+             // Modal መክፈት
+             changePasswordModal.style.display = 'block';
+             passwordChangeMessage.textContent = '';
+             changePasswordForm.reset();
+        });
+        
+        closePasswordModal.addEventListener('click', () => {
+            changePasswordModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target == changePasswordModal) {
+                changePasswordModal.style.display = 'none';
+            }
+        });
+        
+        changePasswordForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!activeUser) return;
+
+            const oldPassword = oldPasswordInput.value;
+            const newPassword = newPasswordInput.value;
+            const confirmNewPassword = confirmNewPasswordInput.value;
+            
+            passwordChangeMessage.textContent = '';
+            
+            if (oldPassword !== activeUser.password) {
+                passwordChangeMessage.textContent = '❌ የድሮ የይለፍ ቃል ትክክል አይደለም።';
+                passwordChangeMessage.classList.remove('success');
+                passwordChangeMessage.classList.add('error');
+                return;
+            }
+            
+            if (newPassword !== confirmNewPassword) {
+                passwordChangeMessage.textContent = '❌ አዲሱ የይለፍ ቃል ማረጋገጫው አይመሳሰልም።';
+                passwordChangeMessage.classList.remove('success');
+                passwordChangeMessage.classList.add('error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                passwordChangeMessage.textContent = '❌ የይለፍ ቃል ቢያንስ 6 ፊደል መሆን አለበት።';
+                passwordChangeMessage.classList.remove('success');
+                passwordChangeMessage.classList.add('error');
+                return;
+            }
+            
+            // የይለፍ ቃል መቀየር
+            activeUser.password = newPassword;
+            saveDataAndRefresh();
+            
+            passwordChangeMessage.textContent = '✅ የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል።';
+            passwordChangeMessage.classList.remove('error');
+            passwordChangeMessage.classList.add('success');
+            
+            // ከ 3 ሰከንዶች በኋላ Modalውን መዝጋት
+            setTimeout(() => {
+                changePasswordModal.style.display = 'none';
+            }, 3000);
+            
+            changePasswordForm.reset(); // ቅጹን ባዶ ማድረግ
+        });
+
+        
+        // My Team Copy Buttons
+        copyCodeBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(referralCodeDisplay.textContent);
+            alert('✅ Referral Code ተቀድቷል!');
+        });
+        
+        copyLinkBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(referralLinkDisplay.textContent);
+            alert('✅ Referral Link ተቀድቷል!');
+        });
+        
+        
+        // ***** 12. Admin Panel Logic *****
+        adminLogoutBtn.addEventListener('click', logoutUser); // ተመሳሳይ የ Logout ተግባር ይጠቀማል
+
+        function displayPendingTransactions() {
+            pendingTransactionsList.innerHTML = '';
+            let pendingExists = false;
+            
+            // የሁሉንም ተጠቃሚዎች በመጠባበቅ ላይ ያሉ ጥያቄዎችን መሰብሰብ
+            const pendingRequests = [];
+            users.forEach(user => {
+                user.transactions.filter(t => t.status === 'Pending').forEach(tx => {
+                    pendingRequests.push({ ...tx, userName: user.name, userIdentifier: user.identifier });
+                });
+            });
+
+            if (pendingRequests.length === 0) {
+                pendingTransactionsList.innerHTML = '<p style="text-align: center; color: #555;">ምንም በመጠባበቅ ላይ ያለ ጥያቄ የለም።</p>';
+                adminMessage.textContent = '✅ ሁሉም ጥያቄዎች ተረጋግጠዋል።';
+                adminMessage.classList.remove('error');
+                adminMessage.classList.add('success');
+                return;
+            }
+            
+            adminMessage.textContent = `⚠️ በመጠባበቅ ላይ ያሉ ${pendingRequests.length} ጥያቄዎች አሉ።`;
+            adminMessage.classList.remove('success');
+            adminMessage.classList.add('error');
+
+            pendingRequests.forEach(tx => {
+                const item = document.createElement('div');
+                item.classList.add('admin-transaction-item');
+                
+                let details = '';
+                if (tx.type === 'Deposit') {
+                    details = `<strong>Transaction ID:</strong> ${tx.txId}`;
+                } else if (tx.type === 'Withdraw') {
+                    details = `<strong>Bank:</strong> ${tx.bankName} | <strong>Account:</strong> ${tx.accountNumber} | <strong>Name:</strong> ${tx.fullName}`;
+                }
+                
+                item.innerHTML = `
+                    <div class="admin-transaction-info">
+                        <p style="font-size: 16px; margin-bottom: 5px;"><strong>${tx.type}</strong> (${tx.amount.toFixed(2)} ETB)</p>
+                        <p>${details}</p>
+                        <p style="color: #008CBA;"><strong>User:</strong> ${tx.userName} (${tx.userIdentifier})</p>
+                        <p style="font-size: 12px; color: #999;">Date: ${tx.date} | Tx ID: ${tx.id}</p>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="approve-btn" data-txid="${tx.id}" data-identifier="${tx.userIdentifier}" data-action="approve">✅ Approve</button>
+                        <button class="reject-btn" data-txid="${tx.id}" data-identifier="${tx.userIdentifier}" data-action="reject">❌ Reject</button>
+                    </div>
+                `;
+                
+                pendingTransactionsList.appendChild(item);
+                pendingExists = true;
+            });
+            
+            // የ Approve/Reject ቁልፎች ላይ Listener መጫን
+            document.querySelectorAll('.admin-actions button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const txId = e.target.getAttribute('data-txid');
+                    const identifier = e.target.getAttribute('data-identifier');
+                    const action = e.target.getAttribute('data-action');
+                    
+                    processAdminAction(identifier, txId, action);
+                });
+            });
+        }
+
+        function processAdminAction(identifier, txId, action) {
+            const user = users.find(u => u.identifier === identifier);
+            if (!user) {
+                alert("❌ ተጠቃሚ አልተገኘም።");
+                return;
+            }
+
+            const transaction = user.transactions.find(t => t.id === txId && t.status === 'Pending');
+            if (!transaction) {
+                alert("❌ ትክክለኛ ያልሆነ ወይም ቀድሞ የተሰራ Transaction ID!");
+                return;
+            }
+
+            const txType = transaction.type;
+            const txAmount = transaction.amount;
+
+            if (action === 'approve') {
+                transaction.status = "Completed";
+
+                if (txType === 'Deposit') {
+                    user.balance += txAmount;
+                    alert(`✅ የ ${txAmount.toFixed(2)} ETB Deposit ጥያቄ ጸድቋል። ገንዘቡ ገብቷል።`);
+                } else if (txType === 'Withdraw') {
+                    // ገንዘቡ ቀደም ብሎ ተቀንሷል (በ withdraw logic)
+                    alert(`✅ የ ${txAmount.toFixed(2)} ETB Withdraw ጥያቄ ጸድቋል። ገንዘቡ ተልኳል።`);
+                }
+            } else if (action === 'reject') {
+                transaction.status = "Rejected";
+                
+                if (txType === 'Withdraw') {
+                    // ቀደም ብሎ የተቀነሰውን ገንዘብ መመለስ
+                    user.balance += txAmount;
+                    alert(`❌ የ ${txAmount.toFixed(2)} ETB Withdraw ጥያቄ ውድቅ ተደርጓል። ገንዘቡ ተመልሷል።`);
+                } else if (txType === 'Deposit') {
+                    alert(`❌ የ ${txAmount.toFixed(2)} ETB Deposit ጥያቄ ውድቅ ተደርጓል።`);
+                }
+            }
+            
+            // ውሂቡን መቆጠብ
+            saveUsersToLS(users); 
+            
+            // ዝርዝሩን ማደስ
+            displayPendingTransactions();
+            
+            // ተጠቃሚው ገብቶ ከሆነ የ Dashboard ዳታውን ማደስ (ለተጠቃሚው ማሳየት)
+            if (activeUser && activeUser.identifier === user.identifier) {
+                updateDashboardData();
+            }
+        }
+
+
+        // ***** 13. Initialization (ገጹ ሲከፈት) *****
+        // በገጽ ሎድ ጊዜ መጀመሪያ Login/Register ገጽን ማሳየት
+        loginRegisterArea.style.display = 'none';
+        dashboardArea.style.display = 'none';
+        adminDashboardArea.style.display = 'none';
+        purchaseFormBox.style.display = 'none'; // የ Investment ግዢ ቅጽን መደበቅ
+        
+        // አሁን ያለውን ውሂብ ከ Local Storage መጫን
+        users = getUsersFromLS(); // አስፈላጊ ከሆነ ዳታውን ይፈጥራል
+
+        // ቀደም ሲል የገባ ተጠቃሚ ካለ ቼክ ማድረግ
+        const storedIdentifier = getActiveUserIdentifierFromLS();
+        
+        if (storedIdentifier === adminCredentials.identifier) {
+            // Admin ከነበረ
+            isAdmin = true;
+            adminDashboardArea.style.display = 'block';
+            displayPendingTransactions();
+        } else if (storedIdentifier) {
+            // ተጠቃሚ ከነበረ
+            activeUser = users.find(u => u.identifier === storedIdentifier);
+            if (activeUser) {
+                // ዳሽቦርዱን አሳይ
+                dashboardArea.style.display = 'block';
+                // ዳታውን አዘምን (ይህ simulateDailyProfit()ንም ይጠራል)
+                updateDashboardData();
+            } else {
+                // መለያው ከተሰረዘ/ካልተገኘ Logout አድርግ
+                removeActiveUserIdentifierFromLS();
+                loginRegisterArea.style.display = 'flex';
+            }
+        } else {
+            // ማንም የለም
+            loginRegisterArea.style.display = 'flex';
+        }
+
+        // የ Home ንዑስ ገጾች መጀመሪያ ላይ መደበቅ
+        depositPageContentDiv.style.display = 'none';
+        withdrawPageContentDiv.style.display = 'none';
+        mainHomeContentDiv.style.display = 'block';
+        
+    </script>
+</body>
+</html>
